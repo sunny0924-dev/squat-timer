@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스쿼트 50분 알리미 - 핏메이트</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter & Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js CDN for Sound Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti CDN for Animations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background-color: #0f172a; /* Slate 900 default */
+        }
+        .glow-orange {
+            box-shadow: 0 0 20px rgba(249, 115, 22, 0.3);
+        }
+        .glow-purple {
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.45);
+        }
+        .glow-gold {
+            box-shadow: 0 0 35px rgba(234, 179, 8, 0.6);
+        }
+        /* Custom keyframe animations */
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.03); opacity: 0.9; }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 2s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 4s infinite ease-in-out;
+        }
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 20s infinite linear;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col items-center justify-between p-4 md:p-8 bg-gradient-to-b from-slate-950 via-slate-900 to-indigo-950">
+
+    <!-- App Container -->
+    <div class="w-full max-w-4xl mx-auto flex-1 flex flex-col justify-center py-6">
+        
+        <!-- Header Section -->
+        <header class="text-center mb-8 flex flex-col items-center">
+            <div class="flex items-center gap-3 bg-indigo-900/40 px-5 py-2 rounded-full border border-indigo-500/20 mb-3 animate-pulse-slow">
+                <i class="fa-solid fa-dumbbell text-orange-500 text-lg"></i>
+                <span class="text-sm font-semibold text-orange-400 tracking-wide uppercase">핏메이트 • 스쿼트 루틴 케어</span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-200 to-orange-400">
+                50분 스쿼트 알람
+            </h1>
+            <p class="text-slate-400 text-sm md:text-base mt-2 max-w-lg">
+                매 50분마다 스쿼트 20개 알림! 꾸준한 운동으로 하루 100개의 목표 스쿼트를 완성해 보세요.
+            </p>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full items-start">
+            
+            <!-- Left Panel: Settings & Control (4 cols) -->
+            <div class="lg:col-span-5 space-y-6">
+                <!-- Config Card -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 backdrop-blur-xl shadow-xl">
+                    <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-indigo-400"></i>
+                        타이머 설정 및 제어
+                    </h2>
+                    
+                    <div class="space-y-4 text-sm">
+                        <!-- Mission Interval Settings -->
+                        <div>
+                            <label class="block text-slate-400 font-medium mb-1">알림 간격 (분)</label>
+                            <div class="relative">
+                                <input type="number" id="intervalInput" min="1" max="180" value="50" 
+                                    class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-white font-semibold focus:outline-none focus:border-indigo-500 transition">
+                                <span class="absolute right-4 top-3 text-slate-500 font-medium">분</span>
+                            </div>
+                        </div>
+
+                        <!-- Active Hour Settings -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-slate-400 font-medium mb-1">시작 시간</label>
+                                <input type="time" id="startTimeInput" value="09:00" 
+                                    class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-3 py-3 text-white font-semibold focus:outline-none focus:border-indigo-500 transition">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 font-medium mb-1">종료 시간</label>
+                                <input type="time" id="endTimeInput" value="18:00" 
+                                    class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-3 py-3 text-white font-semibold focus:outline-none focus:border-indigo-500 transition">
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                            <i class="fa-solid fa-circle-info mr-1 text-indigo-400/80"></i>
+                            설정된 시간 범위 내에서만 알림 타이머가 동작하며, 종료 시간이 지나면 자동으로 내일 다시 대기합니다.
+                        </p>
+
+                        <!-- Sound Option -->
+                        <div class="flex items-center justify-between p-3 bg-slate-950/80 rounded-2xl border border-slate-800/80 mt-4">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-orange-500/10 flex items-center justify-center text-orange-400" id="soundIcon">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </span>
+                                <div>
+                                    <p class="font-semibold text-xs text-slate-200">알림 효과음 활성화</p>
+                                    <p class="text-[10px] text-slate-500">팡파레와 안내 소리 재생</p>
+                                </div>
+                            </div>
+                            <button id="toggleSoundBtn" class="w-12 h-6 bg-orange-500 rounded-full p-1 transition-all duration-200 focus:outline-none relative flex items-center">
+                                <div id="soundToggleDot" class="w-4 h-4 bg-white rounded-full transition-transform translate-x-6"></div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Setup Action Buttons -->
+                    <div class="mt-6 space-y-2">
+                        <button id="applySettingsBtn" class="w-full bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 active:scale-[0.98] transition-all text-white font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-check"></i>
+                            설정 적용하기
+                        </button>
+                        
+                        <!-- Test Panel -->
+                        <div class="pt-4 border-t border-slate-800/80 mt-4">
+                            <button id="testModeBtn" class="w-full bg-slate-950 hover:bg-slate-800 text-orange-400 hover:text-orange-300 font-semibold text-xs py-2 px-3 rounded-xl border border-dashed border-orange-500/40 flex items-center justify-center gap-2 transition">
+                                <i class="fa-solid fa-wand-magic-sparkles animate-pulse"></i>
+                                시스템 10초 테스트 모드 시작
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Status Card -->
+                <div class="bg-slate-900/40 border border-slate-800/50 rounded-3xl p-5 text-xs text-slate-400 space-y-2">
+                    <p class="font-bold text-slate-300 flex items-center gap-1.5 text-sm mb-2">
+                        <i class="fa-solid fa-chart-line text-emerald-400"></i>
+                        동작 가이드 및 알림 안내
+                    </p>
+                    <p>1. 브라우저 정책상 첫 효과음 재생을 위해 화면의 <b>아무 곳이나 한 번 클릭</b>해 주세요.</p>
+                    <p>2. 타이머가 0이 되면 경고음이 울리고 <b>"스쿼트 20회 완료"</b> 인증 버튼이 생깁니다.</p>
+                    <p>3. 버튼을 누르면 기분 좋은 미션 성공 팡파레와 함께 누적 횟수가 적립됩니다.</p>
+                    <p>4. <b>하루 100개</b>를 채우면 황금 트로피 세레머니가 열립니다!</p>
+                </div>
+            </div>
+
+            <!-- Right Panel: Visual Timer & Trophy Goal (7 cols) -->
+            <div class="lg:col-span-7 space-y-6">
+                <!-- Main Timer Display Widget -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-xl flex flex-col items-center relative overflow-hidden">
+                    
+                    <!-- Glow effect in background -->
+                    <div class="absolute -top-16 -left-16 w-32 h-32 bg-indigo-600/10 blur-3xl rounded-full"></div>
+                    <div class="absolute -bottom-16 -right-16 w-32 h-32 bg-orange-600/10 blur-3xl rounded-full"></div>
+
+                    <!-- Operating Time State Badge -->
+                    <div id="statusBadge" class="mb-4 px-4 py-1.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-full font-bold text-xs tracking-wider uppercase animate-pulse-slow">
+                        실시간 모니터링 중 • 운영시간
+                    </div>
+
+                    <!-- Circular Progress bar container -->
+                    <div class="relative w-64 h-64 flex items-center justify-center my-4">
+                        <!-- SVG background ring & progress ring -->
+                        <svg class="absolute w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="44" stroke="#1e293b" stroke-width="6" fill="transparent" />
+                            <circle id="timerProgressRing" cx="50" cy="50" r="44" stroke="url(#timerGradient)" stroke-width="6" fill="transparent" 
+                                    stroke-dasharray="276.46" stroke-dashoffset="0" stroke-linecap="round" class="transition-all duration-1000" />
+                            
+                            <!-- Gradients -->
+                            <defs>
+                                <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#8b5cf6" />
+                                    <stop offset="100%" stop-color="#f97316" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+
+                        <!-- Central Text Display -->
+                        <div class="text-center z-10">
+                            <p id="timerLabel" class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-1">다음 스쿼트까지</p>
+                            <span id="timerTimeText" class="text-5xl font-black tabular-nums tracking-tighter text-white">50:00</span>
+                            <div class="flex items-center justify-center gap-1 mt-2 text-orange-400 font-bold text-xs">
+                                <i class="fa-solid fa-person-running"></i>
+                                <span id="sessionGoalText">미션: 20개 스쿼트</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timer Controls -->
+                    <div class="flex items-center gap-3 w-full max-w-sm mt-2">
+                        <button id="startTimerBtn" class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.97] transition text-white font-bold py-3 rounded-2xl flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i>
+                            시작
+                        </button>
+                        <button id="pauseTimerBtn" class="flex-1 bg-slate-800 hover:bg-slate-700 active:scale-[0.97] transition text-slate-300 font-bold py-3 rounded-2xl flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-pause"></i>
+                            일시정지
+                        </button>
+                        <button id="resetTimerBtn" class="bg-slate-950 hover:bg-slate-800 active:scale-[0.97] transition text-slate-400 p-3.5 rounded-2xl border border-slate-800" title="리셋">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+
+                    <!-- ACTIVE ALERT BOX - Displays when timer rings -->
+                    <div id="activeMissionPanel" class="hidden w-full bg-gradient-to-r from-orange-500/20 via-rose-500/20 to-indigo-500/20 border border-orange-500/40 rounded-2xl p-5 mt-6 text-center space-y-3 relative overflow-hidden animate-pulse-slow glow-orange">
+                        <div class="absolute top-0 right-0 p-2 text-xs font-semibold bg-orange-500/20 text-orange-300 rounded-bl-xl uppercase tracking-wider">알림 발송됨</div>
+                        <div>
+                            <p class="text-orange-400 font-black text-lg flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-circle-exclamation text-xl animate-bounce"></i>
+                                지금은 스쿼트 미션 수행 시간!
+                            </p>
+                            <p class="text-xs text-slate-300 mt-1">앉았다 일어나기를 <b>20회</b> 반복하며 신진대사를 깨워주세요!</p>
+                        </div>
+                        <button id="completeMissionBtn" class="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black text-base py-3.5 rounded-xl shadow-lg hover:shadow-orange-500/20 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-face-laugh-beam text-lg"></i>
+                            스쿼트 20개 완료 완료! 🚀
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Daily Progress Card (Goal: 100 Squats) -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-xl space-y-6 relative">
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-white">오늘의 누적 챌린지</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">하루 목표 100개 돌파하기</p>
+                        </div>
+                        <div class="text-right">
+                            <span id="squatScoreText" class="text-3xl font-black text-orange-400">0</span>
+                            <span class="text-slate-500 font-bold text-sm"> / 100 개</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar Layout -->
+                    <div class="space-y-2">
+                        <div class="w-full bg-slate-950 rounded-full h-4 overflow-hidden p-0.5 border border-slate-800">
+                            <div id="dailyProgressBar" class="bg-gradient-to-r from-violet-600 via-indigo-500 to-orange-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] font-semibold text-slate-500 px-1">
+                            <span>0개 (시작)</span>
+                            <span>40개 (달리는 중)</span>
+                            <span>80개 (임박)</span>
+                            <span>100개 (성공🏆)</span>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Mission Checkboxes for 5 sessions (20 each) -->
+                    <div class="grid grid-cols-5 gap-2.5 pt-2">
+                        <div class="step-card flex flex-col items-center p-3 rounded-2xl border bg-slate-950/50 border-slate-800/80 text-slate-500 text-center transition" data-step="1">
+                            <span class="text-[10px] font-bold text-slate-500 mb-1">1회차</span>
+                            <div class="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center mb-1 check-dot">
+                                <i class="fa-solid fa-check text-xs"></i>
+                            </div>
+                            <span class="text-[10px] font-extrabold">20개</span>
+                        </div>
+                        <div class="step-card flex flex-col items-center p-3 rounded-2xl border bg-slate-950/50 border-slate-800/80 text-slate-500 text-center transition" data-step="2">
+                            <span class="text-[10px] font-bold text-slate-500 mb-1">2회차</span>
+                            <div class="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center mb-1 check-dot">
+                                <i class="fa-solid fa-check text-xs"></i>
+                            </div>
+                            <span class="text-[10px] font-extrabold">40개</span>
+                        </div>
+                        <div class="step-card flex flex-col items-center p-3 rounded-2xl border bg-slate-950/50 border-slate-800/80 text-slate-500 text-center transition" data-step="3">
+                            <span class="text-[10px] font-bold text-slate-500 mb-1">3회차</span>
+                            <div class="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center mb-1 check-dot">
+                                <i class="fa-solid fa-check text-xs"></i>
+                            </div>
+                            <span class="text-[10px] font-extrabold">60개</span>
+                        </div>
+                        <div class="step-card flex flex-col items-center p-3 rounded-2xl border bg-slate-950/50 border-slate-800/80 text-slate-500 text-center transition" data-step="4">
+                            <span class="text-[10px] font-bold text-slate-500 mb-1">4회차</span>
+                            <div class="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center mb-1 check-dot">
+                                <i class="fa-solid fa-check text-xs"></i>
+                            </div>
+                            <span class="text-[10px] font-extrabold">80개</span>
+                        </div>
+                        <div class="step-card flex flex-col items-center p-3 rounded-2xl border bg-slate-950/50 border-slate-800/80 text-slate-500 text-center transition" data-step="5">
+                            <span class="text-[10px] font-bold text-slate-500 mb-1">완성</span>
+                            <div class="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center mb-1 check-dot">
+                                <i class="fa-solid fa-trophy text-xs"></i>
+                            </div>
+                            <span class="text-[10px] font-extrabold">100개</span>
+                        </div>
+                    </div>
+
+                    <!-- Daily Goal Achievement Trophy Overlay -->
+                    <div id="trophyBox" class="relative overflow-hidden bg-gradient-to-b from-amber-500/10 via-yellow-600/5 to-slate-950 rounded-2xl p-6 border border-amber-500/20 text-center flex flex-col items-center transition duration-500 opacity-60">
+                        <div id="trophyLockIcon" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center z-10 rounded-2xl transition duration-500">
+                            <i class="fa-solid fa-lock text-slate-500 text-3xl mb-2"></i>
+                            <p class="font-bold text-xs text-slate-400">100개 완료 시 트로피 봉인 해제!</p>
+                        </div>
+
+                        <!-- Sparkle Glow backdrop -->
+                        <div class="absolute w-36 h-36 bg-amber-500/20 rounded-full blur-2xl animate-pulse"></div>
+
+                        <!-- Glorious Rotating SVG Trophy -->
+                        <div class="w-24 h-24 relative mb-2 animate-float z-20">
+                            <svg viewBox="0 0 100 100" class="w-full h-full filter drop-shadow-[0_0_15px_rgba(245,158,11,0.5)]">
+                                <path d="M50 15 L60 30 L40 30 Z" fill="#fbbf24" />
+                                <path d="M30 30 L70 30 L65 65 C65 72, 35 72, 35 65 Z" fill="#f59e0b" />
+                                <path d="M50 67 L50 82" stroke="#d97706" stroke-width="6" stroke-linecap="round" />
+                                <path d="M25 82 L75 82" stroke="#d97706" stroke-width="8" stroke-linecap="round" />
+                                <!-- Cup handles -->
+                                <path d="M32 35 C15 35, 15 55, 33 58" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" />
+                                <path d="M68 35 C85 35, 85 55, 67 58" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" />
+                                <!-- Jewel star in center -->
+                                <polygon points="50,40 52,45 57,45 53,48 55,53 50,50 45,53 47,48 43,45 48,45" fill="#ffffff" />
+                            </svg>
+                        </div>
+                        <h4 class="text-amber-400 font-extrabold text-xl tracking-wide z-20">오늘의 명예 스쿼트 전사</h4>
+                        <p class="text-xs text-amber-200/80 mt-1 max-w-sm z-20 leading-relaxed">
+                            축하합니다! 고도의 끈기와 인내로 오늘의 활력 100개를 정복하셨습니다. 근육이 최고의 자산입니다!
+                        </p>
+                        <div class="mt-3 px-4 py-1.5 bg-amber-500/20 text-amber-300 rounded-full text-[10px] font-black tracking-widest uppercase animate-pulse z-20">
+                            🏆 TOTAL 100 SQUATS CONQUERED! 🏆
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Score Reset Button -->
+                <div class="text-right">
+                    <button id="resetScoreBtn" class="text-xs text-slate-500 hover:text-rose-400 transition underline decoration-dashed">
+                        오늘의 누적 횟수 리셋하기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full text-center text-slate-600 text-xs py-4 border-t border-slate-800/40 mt-12">
+        <p>© 2026 FitMate - 50분 스쿼트 도우미. 소중한 당신의 건강을 적극 응원합니다.</p>
+    </footer>
+
+    <script>
+        // System variables & State Management
+        let timerInstance = null;
+        let originalIntervalSeconds = 50 * 60; // Default 50 minutes
+        let timeRemaining = originalIntervalSeconds; 
+        let isRunning = false;
+        let isSoundEnabled = true;
+        let currentSquats = 0;
+        let testModeActive = false;
+
+        // Tone.js Sound Synthesisers
+        let simpleSynth = null;
+        let chordSynth = null;
+
+        // Configuration defaults
+        let config = {
+            startTime: "09:00",
+            endTime: "18:00",
+            intervalMinutes: 50
+        };
+
+        // Cache DOM selectors
+        const intervalInput = document.getElementById('intervalInput');
+        const startTimeInput = document.getElementById('startTimeInput');
+        const endTimeInput = document.getElementById('endTimeInput');
+        const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+        const soundToggleDot = document.getElementById('soundToggleDot');
+        const soundIcon = document.getElementById('soundIcon');
+        const applySettingsBtn = document.getElementById('applySettingsBtn');
+        const testModeBtn = document.getElementById('testModeBtn');
+        
+        const statusBadge = document.getElementById('statusBadge');
+        const timerProgressRing = document.getElementById('timerProgressRing');
+        const timerTimeText = document.getElementById('timerTimeText');
+        const timerLabel = document.getElementById('timerLabel');
+        const startTimerBtn = document.getElementById('startTimerBtn');
+        const pauseTimerBtn = document.getElementById('pauseTimerBtn');
+        const resetTimerBtn = document.getElementById('resetTimerBtn');
+        
+        const activeMissionPanel = document.getElementById('activeMissionPanel');
+        const completeMissionBtn = document.getElementById('completeMissionBtn');
+        
+        const squatScoreText = document.getElementById('squatScoreText');
+        const dailyProgressBar = document.getElementById('dailyProgressBar');
+        const trophyBox = document.getElementById('trophyBox');
+        const trophyLockIcon = document.getElementById('trophyLockIcon');
+        const resetScoreBtn = document.getElementById('resetScoreBtn');
+        const sessionGoalText = document.getElementById('sessionGoalText');
+
+        // Initialize sound generators on first interaction
+        function setupAudio() {
+            if (!simpleSynth) {
+                simpleSynth = new Tone.Synth().toDestination();
+                simpleSynth.volume.value = -4; // comfortable volume
+            }
+            if (!chordSynth) {
+                chordSynth = new Tone.PolySynth(Tone.Synth).toDestination();
+                chordSynth.set({
+                    volume: -10,
+                    oscillator: { type: "triangle" }
+                });
+            }
+            // Start audio context
+            if (Tone.context.state !== 'running') {
+                Tone.context.resume();
+            }
+        }
+
+        // Play Mission Alarm Sound
+        function triggerAlertSound() {
+            if (!isSoundEnabled) return;
+            setupAudio();
+            Tone.start();
+            
+            const now = Tone.now();
+            // Pulsing alarm signal
+            simpleSynth.triggerAttackRelease("E5", "8n", now);
+            simpleSynth.triggerAttackRelease("G5", "8n", now + 0.15);
+            simpleSynth.triggerAttackRelease("E5", "8n", now + 0.3);
+            simpleSynth.triggerAttackRelease("G5", "8n", now + 0.45);
+        }
+
+        // Play Single Mission Success Fanfare
+        function triggerSuccessSound() {
+            if (!isSoundEnabled) return;
+            setupAudio();
+            Tone.start();
+
+            const now = Tone.now();
+            // Joyful rapid arpeggio
+            const scale = ["C4", "E4", "G4", "C5", "E5", "G5", "C6"];
+            scale.forEach((note, index) => {
+                simpleSynth.triggerAttackRelease(note, "16n", now + index * 0.08);
+            });
+
+            // Ending warm major chord
+            setTimeout(() => {
+                chordSynth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "2n");
+            }, 550);
+        }
+
+        // Play Grand Trophy Unlocked Fanfare
+        function triggerTrophySound() {
+            if (!isSoundEnabled) return;
+            setupAudio();
+            Tone.start();
+
+            const now = Tone.now();
+            // Grand, cinematic major chord progression
+            chordSynth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "8n", now);
+            chordSynth.triggerAttackRelease(["F4", "A4", "C5", "F5"], "8n", now + 0.25);
+            chordSynth.triggerAttackRelease(["G4", "B4", "D5", "G5"], "8n", now + 0.5);
+            
+            // Climactic final chord held out with high sparkle
+            chordSynth.triggerAttackRelease(["C5", "E5", "G5", "C6", "E6"], "1.5", now + 0.75);
+        }
+
+        // Single success animation
+        function animateSingleCelebration() {
+            // Lateral side bursts
+            var duration = 2.5 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.8 }
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.8 }
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // Epic grand trophy animation
+        function animateGrandCelebration() {
+            var duration = 6 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 45 * (timeLeft / duration);
+                // Multi position bursts
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.4), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.6, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+
+        // Check if the current actual system time is within user-specified operational start-end range
+        function isWithinOperationalHours() {
+            const now = new Date();
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+            
+            const [startHour, startMin] = config.startTime.split(':').map(Number);
+            const [endHour, endMin] = config.endTime.split(':').map(Number);
+            
+            const startMinutes = startHour * 60 + startMin;
+            const endMinutes = endHour * 60 + endMin;
+            
+            if (startMinutes <= endMinutes) {
+                return currentMinutes >= startMinutes && currentMinutes <= endMinutes;
+            } else {
+                // overnight logic fallback
+                return currentMinutes >= startMinutes || currentMinutes <= endMinutes;
+            }
+        }
+
+        // Load configuration and cached progress from localStorage
+        function loadSystemState() {
+            const savedConfig = localStorage.getItem('fitmate_config');
+            if (savedConfig) {
+                config = JSON.parse(savedConfig);
+                intervalInput.value = config.intervalMinutes;
+                startTimeInput.value = config.startTime;
+                endTimeInput.value = config.endTime;
+            }
+
+            const savedSquats = localStorage.getItem('fitmate_squat_count');
+            if (savedSquats !== null) {
+                currentSquats = parseInt(savedSquats, 10);
+            } else {
+                currentSquats = 0;
+            }
+
+            originalIntervalSeconds = config.intervalMinutes * 60;
+            timeRemaining = originalIntervalSeconds;
+
+            updateProgressDashboard();
+        }
+
+        // Save current configuration to local storage
+        function saveConfigToStorage() {
+            config.intervalMinutes = parseInt(intervalInput.value, 10) || 50;
+            config.startTime = startTimeInput.value;
+            config.endTime = endTimeInput.value;
+            
+            localStorage.setItem('fitmate_config', JSON.stringify(config));
+            
+            if (!testModeActive) {
+                originalIntervalSeconds = config.intervalMinutes * 60;
+                timeRemaining = originalIntervalSeconds;
+            }
+            
+            updateTimerDisplay();
+        }
+
+        // Update countdown text & Circular progress ring
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            timerTimeText.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+            // Calculate SVG dash-offset
+            const dashOffset = 276.46 - (276.46 * (timeRemaining / originalIntervalSeconds));
+            timerProgressRing.setAttribute('stroke-dashoffset', isNaN(dashOffset) ? 0 : dashOffset);
+        }
+
+        // Refresh entire screen metrics
+        function updateProgressDashboard() {
+            // Cap visual count at 100 for display, but allow storing real value
+            squatScoreText.innerText = currentSquats;
+            const percent = Math.min((currentSquats / 100) * 100, 100);
+            dailyProgressBar.style.width = `${percent}%`;
+
+            // Style five session step indicators (20, 40, 60, 80, 100)
+            const checkPoints = [20, 40, 60, 80, 100];
+            document.querySelectorAll('.step-card').forEach((card, idx) => {
+                const targetCount = checkPoints[idx];
+                const dot = card.querySelector('.check-dot');
+                if (currentSquats >= targetCount) {
+                    card.classList.remove('text-slate-500', 'border-slate-800/80', 'bg-slate-950/50');
+                    card.classList.add('text-orange-400', 'border-orange-500/40', 'bg-orange-500/10');
+                    if (dot) {
+                        dot.classList.remove('bg-slate-800');
+                        dot.classList.add('bg-orange-500', 'text-slate-950');
+                    }
+                } else {
+                    card.classList.add('text-slate-500', 'border-slate-800/80', 'bg-slate-950/50');
+                    card.classList.remove('text-orange-400', 'border-orange-500/40', 'bg-orange-500/10');
+                    if (dot) {
+                        dot.classList.add('bg-slate-800');
+                        dot.classList.remove('bg-orange-500', 'text-slate-950');
+                    }
+                }
+            });
+
+            // Unlock Trophy state
+            if (currentSquats >= 100) {
+                trophyBox.classList.remove('opacity-60');
+                trophyBox.classList.add('opacity-100', 'glow-gold', 'border-amber-400/40');
+                trophyLockIcon.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    trophyLockIcon.classList.add('hidden');
+                }, 500);
+            } else {
+                trophyBox.classList.add('opacity-60');
+                trophyBox.classList.remove('opacity-100', 'glow-gold', 'border-amber-400/40');
+                trophyLockIcon.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+            }
+        }
+
+        // Core tick clock executed every second
+        function systemClockTick() {
+            // 1. Verify active operational time bounds
+            if (!isWithinOperationalHours()) {
+                statusBadge.innerText = "휴식 모드 • 대기 중";
+                statusBadge.className = "mb-4 px-4 py-1.5 bg-slate-800 border border-slate-700 text-slate-400 rounded-full font-bold text-xs tracking-wider uppercase";
+                return; // Stop timer countdown during sleeping/off hours
+            }
+
+            statusBadge.innerText = "모니터링 작동 중";
+            statusBadge.className = "mb-4 px-4 py-1.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-full font-bold text-xs tracking-wider uppercase animate-pulse-slow";
+
+            if (!isRunning) return;
+
+            if (timeRemaining > 0) {
+                timeRemaining--;
+                updateTimerDisplay();
+            } else {
+                // Alarm trigger event!
+                handleTimerRinging();
+            }
+        }
+
+        // Active State Alarm Action
+        function handleTimerRinging() {
+            isRunning = false;
+            clearInterval(timerInstance);
+            timerInstance = null;
+            
+            // Play physical warning sound
+            triggerAlertSound();
+
+            // Display Action Card
+            activeMissionPanel.classList.remove('hidden');
+            
+            timerLabel.innerText = "스쿼트 미션 수행 대기!";
+            timerTimeText.innerText = "GO! 🔥";
+            timerTimeText.className = "text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-rose-500 animate-pulse";
+        }
+
+        // Button actions implementation
+        startTimerBtn.addEventListener('click', () => {
+            setupAudio(); // Resume Web Audio
+            if (activeMissionPanel.classList.contains('hidden') === false) {
+                // Cannot start if current squats alert is ringing
+                return;
+            }
+            if (!isRunning) {
+                isRunning = true;
+                if (!timerInstance) {
+                    timerInstance = setInterval(systemClockTick, 1000);
+                }
+            }
+        });
+
+        pauseTimerBtn.addEventListener('click', () => {
+            isRunning = false;
+        });
+
+        resetTimerBtn.addEventListener('click', () => {
+            isRunning = false;
+            if (timerInstance) {
+                clearInterval(timerInstance);
+                timerInstance = null;
+            }
+            testModeActive = false;
+            originalIntervalSeconds = config.intervalMinutes * 60;
+            timeRemaining = originalIntervalSeconds;
+            
+            timerLabel.innerText = "다음 스쿼트까지";
+            timerTimeText.className = "text-5xl font-black tabular-nums tracking-tighter text-white";
+            activeMissionPanel.classList.add('hidden');
+            
+            updateTimerDisplay();
+        });
+
+        // Trigger settings apply
+        applySettingsBtn.addEventListener('click', () => {
+            setupAudio();
+            saveConfigToStorage();
+            
+            // Visual success indicator on button
+            const originalHTML = applySettingsBtn.innerHTML;
+            applySettingsBtn.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> 적용 완료!`;
+            applySettingsBtn.className = "w-full bg-slate-900 border border-emerald-500/40 text-emerald-400 font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2 transition";
+            
+            setTimeout(() => {
+                applySettingsBtn.innerHTML = originalHTML;
+                applySettingsBtn.className = "w-full bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 active:scale-[0.98] transition-all text-white font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2";
+            }, 1200);
+        });
+
+        // Toggle Sound State
+        toggleSoundBtn.addEventListener('click', () => {
+            isSoundEnabled = !isSoundEnabled;
+            if (isSoundEnabled) {
+                soundToggleDot.className = "w-4 h-4 bg-white rounded-full transition-transform translate-x-6";
+                toggleSoundBtn.className = "w-12 h-6 bg-orange-500 rounded-full p-1 transition-all duration-200 focus:outline-none relative flex items-center";
+                soundIcon.innerHTML = `<i class="fa-solid fa-volume-high"></i>`;
+                soundIcon.className = "w-8 h-8 rounded-full bg-orange-500/10 flex items-center justify-center text-orange-400";
+                setupAudio();
+                simpleSynth.triggerAttackRelease("C5", "8n");
+            } else {
+                soundToggleDot.className = "w-4 h-4 bg-white rounded-full transition-transform translate-x-0";
+                toggleSoundBtn.className = "w-12 h-6 bg-slate-800 rounded-full p-1 transition-all duration-200 focus:outline-none relative flex items-center";
+                soundIcon.innerHTML = `<i class="fa-solid fa-volume-xmark"></i>`;
+                soundIcon.className = "w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-500";
+            }
+        });
+
+        // Mission Accomplished Event (Add 20 squats)
+        completeMissionBtn.addEventListener('click', () => {
+            const previousSquats = currentSquats;
+            currentSquats += 20;
+            
+            // Save to LocalStorage
+            localStorage.setItem('fitmate_squat_count', currentSquats);
+            updateProgressDashboard();
+
+            // Clear active alarm layout
+            activeMissionPanel.classList.add('hidden');
+            timerLabel.innerText = "다음 스쿼트까지";
+            timerTimeText.className = "text-5xl font-black tabular-nums tracking-tighter text-white";
+
+            // Trigger Reset Timer for next cycle
+            testModeActive = false;
+            originalIntervalSeconds = config.intervalMinutes * 60;
+            timeRemaining = originalIntervalSeconds;
+            updateTimerDisplay();
+
+            // Auto-run next cycle if it was active
+            isRunning = true;
+            if (!timerInstance) {
+                timerInstance = setInterval(systemClockTick, 1000);
+            }
+
+            // Decide Celebrations based on milestones
+            if (currentSquats >= 100 && previousSquats < 100) {
+                // Triumphant daily goal reached!
+                triggerTrophySound();
+                animateGrandCelebration();
+            } else {
+                // Regular session success
+                triggerSuccessSound();
+                animateSingleCelebration();
+            }
+        });
+
+        // 10-Second Quick test routine helper
+        testModeBtn.addEventListener('click', () => {
+            setupAudio();
+            testModeActive = true;
+            
+            // Force operational mode
+            statusBadge.innerText = "테스트 모드 가동 중";
+            statusBadge.className = "mb-4 px-4 py-1.5 bg-orange-500/10 border border-orange-500/30 text-orange-400 rounded-full font-bold text-xs tracking-wider uppercase animate-pulse-slow";
+            
+            isRunning = false;
+            if (timerInstance) {
+                clearInterval(timerInstance);
+            }
+
+            originalIntervalSeconds = 10;
+            timeRemaining = 10;
+            updateTimerDisplay();
+
+            isRunning = true;
+            timerInstance = setInterval(systemClockTick, 1000);
+
+            // Display helpful notification
+            const originBtnText = testModeBtn.innerHTML;
+            testModeBtn.innerHTML = `🚨 10초 후에 알림이 울립니다!`;
+            setTimeout(() => {
+                testModeBtn.innerHTML = originBtnText;
+            }, 2500);
+        });
+
+        // Reset all score progress for today
+        resetScoreBtn.addEventListener('click', () => {
+            if (confirm("오늘 하루 쌓인 스쿼트 데이터가 지워집니다. 정말 리셋할까요?")) {
+                currentSquats = 0;
+                localStorage.setItem('fitmate_squat_count', currentSquats);
+                updateProgressDashboard();
+            }
+        });
+
+        // First click setup for browser autoplay compliance
+        window.addEventListener('click', () => {
+            setupAudio();
+        }, { once: true });
+
+        // Initialize App on startup
+        window.onload = function() {
+            loadSystemState();
+            updateTimerDisplay();
+            
+            // Autostart timer
+            isRunning = true;
+            timerInstance = setInterval(systemClockTick, 1000);
+        };
+    </script>
+</body>
+</html>
